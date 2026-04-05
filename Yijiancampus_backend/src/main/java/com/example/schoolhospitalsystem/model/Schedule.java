@@ -38,6 +38,10 @@ public class Schedule {
     @Column(name = "status", columnDefinition = "enum('available','canceled','expired')")
     private ScheduleStatus status = ScheduleStatus.available;
 
+    // 非数据库字段，仅用于 API 返回
+    @Transient
+    private String doctorName;
+
     public enum ScheduleStatus {
         available, canceled, expired
     }
@@ -105,5 +109,13 @@ public class Schedule {
 
     public void setRemainingAppointments(Integer remainingAppointments) {
         this.remainingAppointments = remainingAppointments;
+    }
+
+    public String getDoctorName() {
+        return doctorName;
+    }
+
+    public void setDoctorName(String doctorName) {
+        this.doctorName = doctorName;
     }
 }

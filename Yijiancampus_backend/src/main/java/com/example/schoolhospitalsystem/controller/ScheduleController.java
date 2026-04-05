@@ -1,8 +1,12 @@
 package com.example.schoolhospitalsystem.controller;
 
+import com.example.schoolhospitalsystem.model.Doctor;
 import com.example.schoolhospitalsystem.model.Schedule;
+import com.example.schoolhospitalsystem.model.User;
 import com.example.schoolhospitalsystem.repository.AppointmentRepository;
+import com.example.schoolhospitalsystem.service.DoctorService;
 import com.example.schoolhospitalsystem.service.ScheduleService;
+import com.example.schoolhospitalsystem.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -21,6 +25,12 @@ public class ScheduleController {
     
     @Autowired
     private AppointmentRepository appointmentRepository;
+    
+    @Autowired
+    private DoctorService doctorService;
+    
+    @Autowired
+    private UserService userService;
     
     // 计算排班的剩余号源 - 使用动态计算，不依赖数据库字段
     private void calculateRemainingAppointments(Schedule schedule) {
@@ -54,6 +64,32 @@ public class ScheduleController {
     public List<Schedule> getAllSchedules() {
         List<Schedule> schedules = scheduleService.getAllSchedules();
         calculateRemainingAppointments(schedules);
+        
+        // 为每个排班加载医生信息
+        for (Schedule schedule : schedules) {
+            if (schedule.getDoctorId() != null) {
+                try {
+                    // 先尝试通过 doctorId 查找 Doctor 对象
+                    Doctor doctor = doctorService.getDoctorById(schedule.getDoctorId()).orElse(null);
+                    if (doctor != null) {
+                        schedule.setDoctorName(doctor.getName());
+                        System.out.println("找到医生：" + doctor.getName() + " for schedule: " + schedule.getScheduleId());
+                    } else {
+                        // 如果找不到 Doctor，尝试查找 User
+                        User user = userService.findById(schedule.getDoctorId());
+                        if (user != null) {
+                            schedule.setDoctorName(user.getName());
+                            System.out.println("找到用户作为医生：" + user.getName() + " for schedule: " + schedule.getScheduleId());
+                        } else {
+                            System.out.println("未找到医生信息，doctorId: " + schedule.getDoctorId());
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("加载医生信息失败：" + e.getMessage());
+                }
+            }
+        }
+        
         return schedules;
     }
 
