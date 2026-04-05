@@ -31,6 +31,11 @@ public class ScheduleService {
         return scheduleRepository.findAll();
     }
 
+    public List<Schedule> getUpcomingSchedules() {
+        LocalDate today = LocalDate.now();
+        return scheduleRepository.findByDateGreaterThanEqual(today);
+    }
+
     public List<Schedule> getAvailableSchedules() {
         return scheduleRepository.findByStatus(Schedule.ScheduleStatus.available);
     }

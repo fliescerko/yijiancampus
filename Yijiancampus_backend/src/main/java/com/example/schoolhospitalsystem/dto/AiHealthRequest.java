@@ -20,7 +20,7 @@ public class AiHealthRequest {
     /**
      * 用户 ID（可选，用于记录）
      */
-    private Integer userId;
+    private String userId;
     
     public AiHealthRequest() {
     }
@@ -45,11 +45,11 @@ public class AiHealthRequest {
         this.history = history;
     }
     
-    public Integer getUserId() {
+    public String getUserId() {
         return userId;
     }
-    
-    public void setUserId(Integer userId) {
+
+    public void setUserId(String userId) {
         this.userId = userId;
     }
     

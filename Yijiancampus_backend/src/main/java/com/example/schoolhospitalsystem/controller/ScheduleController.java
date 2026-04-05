@@ -93,6 +93,39 @@ public class ScheduleController {
         return schedules;
     }
 
+    @GetMapping("/upcoming")
+    public List<Schedule> getUpcomingSchedules() {
+        List<Schedule> schedules = scheduleService.getUpcomingSchedules();
+        calculateRemainingAppointments(schedules);
+        
+        // 为每个排班加载医生信息
+        for (Schedule schedule : schedules) {
+            if (schedule.getDoctorId() != null) {
+                try {
+                    // 先尝试通过 doctorId 查找 Doctor 对象
+                    Doctor doctor = doctorService.getDoctorById(schedule.getDoctorId()).orElse(null);
+                    if (doctor != null) {
+                        schedule.setDoctorName(doctor.getName());
+                        System.out.println("找到医生：" + doctor.getName() + " for schedule: " + schedule.getScheduleId());
+                    } else {
+                        // 如果找不到 Doctor，尝试查找 User
+                        User user = userService.findById(schedule.getDoctorId());
+                        if (user != null) {
+                            schedule.setDoctorName(user.getName());
+                            System.out.println("找到用户作为医生：" + user.getName() + " for schedule: " + schedule.getScheduleId());
+                        } else {
+                            System.out.println("未找到医生信息，doctorId: " + schedule.getDoctorId());
+                        }
+                    }
+                } catch (Exception e) {
+                    System.out.println("加载医生信息失败：" + e.getMessage());
+                }
+            }
+        }
+        
+        return schedules;
+    }
+
     @GetMapping("/doctor/{doctorId}/upcoming")
     public List<Schedule> getUpcomingSchedulesByDoctorId(@PathVariable String doctorId) {
         System.out.println("=== 开始查询医生 " + doctorId + " 的未来排班 ===");

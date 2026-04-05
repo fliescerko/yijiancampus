@@ -13,4 +13,5 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Integer> {
     List<Schedule> findByDoctorIdAndDateAfter(String doctorId, LocalDate date);
     List<Schedule> findByDoctorIdAndDateBetween(String doctorId, LocalDate startDate, LocalDate endDate);
     List<Schedule> findByStatus(Schedule.ScheduleStatus status);
+    List<Schedule> findByDateGreaterThanEqual(LocalDate date);
 }

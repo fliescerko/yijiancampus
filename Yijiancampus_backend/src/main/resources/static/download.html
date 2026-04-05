@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>益健校园 - APK 下载</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .qr-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+        
+        #qrcode {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .download-link {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+        
+        .download-link p {
+            color: #1976D2;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 5px;
+        }
+        
+        .download-link a {
+            color: #2196F3;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .scan-tip {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .scan-tip::before {
+            content: "📱 ";
+        }
+        
+        .scan-tip::after {
+            content: " 📥";
+        }
+    </style>
+    <!-- 引入二维码生成库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 益健校园</h1>
+        <p class="subtitle">校医院预约挂号系统</p>
+        
+        <p class="scan-tip">扫描二维码直接下载 APK</p>
+        
+        <div class="qr-container">
+            <div id="qrcode"></div>
+        </div>
+        
+        <div class="download-link">
+            <p><strong>下载链接：</strong></p>
+            <a id="downloadUrl" href="#" target="_blank"></a>
+        </div>
+        
+        <a id="downloadBtn" href="#" class="btn" target="_blank">📥 直接下载 APK</a>
+        <button onclick="downloadQRCode()" class="btn btn-secondary">💾 保存二维码</button>
+        
+        <div class="footer">
+            <p>益健校园开发团队</p>
+            <p>2025 年</p>
+        </div>
+    </div>
+    
+    <script>
+        // 服务器地址 - 修改为你的服务器 IP
+        const SERVER_URL = 'http://47.94.21.25:8080';
+        
+        // APK 直接下载链接 - 这就是二维码包含的内容
+        const APK_DOWNLOAD_URL = SERVER_URL + '/api/downloads/apk/latest';
+        
+        let qrcode = null;
+        
+        // 初始化二维码
+        function initQRCode() {
+            // 生成二维码，二维码内容就是直接的下载链接
+            qrcode = new QRCode(document.getElementById('qrcode'), {
+                text: APK_DOWNLOAD_URL,
+                width: 280,
+                height: 280,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+            
+            // 显示下载链接
+            document.getElementById('downloadUrl').textContent = APK_DOWNLOAD_URL;
+            document.getElementById('downloadUrl').href = APK_DOWNLOAD_URL;
+            document.getElementById('downloadBtn').href = APK_DOWNLOAD_URL;
+        }
+        
+        // 下载二维码图片
+        function downloadQRCode() {
+            const qrCanvas = document.querySelector('#qrcode canvas');
+            
+            if (qrCanvas) {
+                const link = document.createElement('a');
+                link.download = '益健校园 -APK 下载二维码.png';
+                link.href = qrCanvas.toDataURL('image/png');
+                link.click();
+                alert('二维码已保存！可以分享给他人扫码下载了~');
+            }
+        }
+        
+        // 页面加载时初始化
+        window.onload = initQRCode;
+    </script>
+</body>
+</html>

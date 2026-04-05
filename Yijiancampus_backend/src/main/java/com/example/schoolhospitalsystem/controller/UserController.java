@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
 @RestController
 @RequestMapping("/api/users")
@@ -62,8 +64,9 @@ public class UserController {
                         .body(Collections.singletonMap("error", "用户不存在"));
             }
 
-            if (updatedUser.getPassword() != null) {
-                existingUser.setPassword(updatedUser.getPassword());
+            if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
+                // 密码需要加密存储
+                existingUser.setPassword(sha256(updatedUser.getPassword()));
             }
             if (updatedUser.getPhone() != null) {
                 existingUser.setPhone(updatedUser.getPhone());
@@ -103,6 +106,57 @@ public class UserController {
             log.error("获取用户信息失败", e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Collections.singletonMap("error", "服务器内部错误"));
+        }
+    }
+
+    @GetMapping("/bySchoolId/{schoolId}")
+    public ResponseEntity<?> getUserBySchoolId(@PathVariable String schoolId) {
+        try {
+            log.info("Fetching user by schoolId: {}", schoolId);
+
+            // 使用 userId 查询（因为 userId 就是学号/工号格式）
+            User user = userService.findById(schoolId);
+
+            if (user == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Collections.singletonMap("error", "用户不存在"));
+            }
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("userId", user.getUserId());
+            response.put("schoolId", user.getUserId());  // 使用 userId 作为 schoolId
+            response.put("name", user.getName());
+            response.put("role", user.getRole().name());
+            response.put("gender", user.getGender() != null ? user.getGender().name() : null);
+            response.put("phone", user.getPhone());
+            response.put("birthday", user.getBirthday() != null ? user.getBirthday().toString() : null);
+            response.put("createdAt", user.getCreateTime() != null ? user.getCreateTime().toString() : null);
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            log.error("根据学号/工号获取用户信息失败", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Collections.singletonMap("error", "服务器内部错误"));
+        }
+    }
+
+    /**
+     * SHA-256 加密
+     */
+    private String sha256(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] encodedhash = digest.digest(input.getBytes());
+            StringBuilder hexString = new StringBuilder(2 * encodedhash.length);
+            for (byte b : encodedhash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString().toLowerCase();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 algorithm not found", e);
         }
     }
 }

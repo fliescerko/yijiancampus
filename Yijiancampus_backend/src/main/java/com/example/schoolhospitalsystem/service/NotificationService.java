@@ -39,8 +39,11 @@ public class NotificationService {
             return Stream.concat(finalNotifications.stream(), userNotifications.stream())
                     .distinct()
                     .collect(Collectors.toList());
+        } else if ("admin".equals(role)) {
+            // 管理员只查看全局的 final 通知
+            return notificationRepository.findByType("final");
         } else {
-            // 管理员等其他角色查看所有通知
+            // 其他角色查看所有通知
             return notificationRepository.findAllByOrderByCreatedAtDesc();
         }
     }

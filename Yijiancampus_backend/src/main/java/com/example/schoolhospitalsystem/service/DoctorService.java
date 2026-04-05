@@ -39,15 +39,20 @@ public class DoctorService {
         return doctorRepository.findAllWithDepartment();
     }
 
-    public Doctor saveDoctor(Doctor doctor) {
+    public List<Doctor> findAll() {
+        return doctorRepository.findAll();
+    }
+
+    public Doctor findById(String doctorId) {
+        Optional<Doctor> doctor = doctorRepository.findByDoctorId(doctorId);
+        return doctor.orElse(null);
+    }
+
+    public Doctor save(Doctor doctor) {
         return doctorRepository.save(doctor);
     }
 
-    public boolean existsByDoctorId(String doctorId) {
-        return doctorRepository.existsByDoctorId(doctorId);
-    }
-
-    public void deleteDoctor(String doctorId) {
+    public void deleteById(String doctorId) {
         doctorRepository.deleteById(doctorId);
     }
 
